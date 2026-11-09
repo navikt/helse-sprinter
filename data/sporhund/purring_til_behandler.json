@@ -1,0 +1,22 @@
+{
+  "conversationRef": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "til": {
+    "navn": "Kari Lise Nordmann",
+    "kontor": {
+      "navn": "Oslo Legekontor",
+      "organisasjonsnummer": "123456789",
+      "adresse": {
+        "gate": "Storgata 1",
+        "postnummer": "0123",
+        "poststed": "Oslo"
+      }
+    }
+  },
+  "tidspunkt": "2024-06-22T12:00:00Z",
+  "gjelder": {
+    "fødselsnummer": "01010112345",
+    "navn": "Mia Cathrine Svendsen"
+  },
+  "fagområde": "Bestridelse",
+  "melding": "Hei,\n\nVi viser til tidligere forespørsel av 01.06.2024 angående din pasient.\n\nVi kan ikke se å ha mottatt svar på vår forespørsel og ber om at denne besvares snarest.\n\nHvis opplysningene er sendt oss i løpet av de siste dagene, kan du se bort fra denne meldingen.\n\nMed vennlig hilsen\nNav arbeid og ytelser sykepenger"
+}
