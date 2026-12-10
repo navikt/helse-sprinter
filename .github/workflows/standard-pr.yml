@@ -1,0 +1,64 @@
+name: PR - Bygg og test alt
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-pr${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bygg-og-test:
+    name: Bygg og test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Bygg image
+        run: docker build --tag sprinter-pr .
+
+      - name: Lag PDF av alle maler som har testdata
+        run: |
+          docker run -d --rm --name sprinter-pr -p 8080:8080 sprinter-pr
+          trap 'docker logs sprinter-pr; docker rm -f sprinter-pr > /dev/null' EXIT
+          timeout 60 bash -c 'until curl -s -o /dev/null http://localhost:8080/; do sleep 1; done'
+
+          feil=0
+          for data_file in data/*/*.json; do
+            app=$(basename "$(dirname "$data_file")")
+            mal=$(basename "$data_file" .json)
+            status=$(curl -s -o /dev/null -w "%{http_code}" \
+              -X POST \
+              -H "Content-Type: application/json" \
+              -d @"$data_file" \
+              "http://localhost:8080/api/v1/genpdf/$app/$mal")
+            if [ "$status" = "200" ]; then
+              echo "OK $app/$mal"
+            else
+              echo "::error::$app/$mal svarte med HTTP $status"
+              feil=1
+            fi
+          done
+          exit $feil
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high # Fail if introducing high or critical vulnerabilities
